@@ -15,4 +15,3 @@ export const AppDataSource = new DataSource({
     entities: [Task],
     migrations: ['src/migrations/*.ts'],
 });
-

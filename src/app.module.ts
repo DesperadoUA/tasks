@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
-import { Task } from './tasks/entities/task.entity';
 import { TasksModule } from './tasks/tasks.module';
+import { getDatabaseConfig } from './config/database.config';
 
 @Module({
   imports: [
@@ -12,21 +12,11 @@ import { TasksModule } from './tasks/tasks.module';
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'mysql',
-        host: configService.get('DB_HOST', 'localhost'),
-        port: configService.get('DB_PORT', 3306),
-        username: configService.get('DB_USER', 'root'),
-        password: configService.get('DB_PASSWORD', ''),
-        database: configService.get('DB_NAME', 'timer_service'),
-        entities: [Task],
-        synchronize: false,
-        logging: true,
-      }),
+      useFactory: getDatabaseConfig,
       inject: [ConfigService],
     }),
     TasksModule,
   ],
   controllers: [AppController],
 })
-export class AppModule {}
+export class AppModule { }
